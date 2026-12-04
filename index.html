@@ -26,6 +26,7 @@
 // The game runs on one person's PC, and its address changes each time it starts.
 // link.json holds the current address; this page checks the game is up, then goes there.
 async function find() {
+  clearTimeout(retry);
   const say = document.getElementById("say"), again = document.getElementById("again");
   say.textContent = "Finding the game...";
   again.hidden = true;
@@ -37,12 +38,17 @@ async function find() {
       clearTimeout(timer);
       if (r.ok && (await r.json()).ok) { location.replace(link.url + "/"); return; }
     }
-    say.textContent = "The game is offline right now. It runs on a home PC, so please try again later.";
+    say.textContent = "The game is offline or restarting. It runs on a home PC.";
   } catch (e) {
-    say.textContent = "The game can't be reached right now. Please try again later.";
+    say.textContent = "The game can't be reached right now. It may be restarting.";
   }
+  // A restart gives the game a new address, which takes GitHub a minute or two to show here: keep looking.
+  say.textContent += " This page keeps checking and opens the game as soon as it's back.";
   again.hidden = false;
+  clearTimeout(retry);
+  retry = setTimeout(find, 10000);
 }
+let retry = null;
 find();
 </script>
 </body>
