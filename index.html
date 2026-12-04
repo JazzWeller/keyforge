@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KeyForge: play the bots</title>
+<link rel="icon" href="icon.svg">
+<style>
+  html, body { margin: 0; height: 100%; background: #0e0b16; color: #ede6f5; font: 17px/1.5 system-ui, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 12vh 20px; text-align: center; }
+  h1 { color: #e8c15a; font: 700 2.2rem Georgia, serif; margin: 0 0 .3em; }
+  .dim { color: #a79dba; }
+  button { font: inherit; color: #1b1204; background: #f2a93b; border: none; border-radius: 9px; padding: .6em 1.4em; font-weight: 700; cursor: pointer; }
+  a { color: #f2a93b; }
+</style>
+</head>
+<body>
+<main>
+  <h1>KeyForge</h1>
+  <p>Play KeyForge against computer opponents in your browser.</p>
+  <p id="say" class="dim" role="status">Finding the game...</p>
+  <p id="again" hidden><button type="button" onclick="find()">Try again</button></p>
+  <noscript><p>This page needs JavaScript to find the game.</p></noscript>
+</main>
+<script>
+// The game runs on one person's PC, and its address changes each time it starts.
+// link.json holds the current address; this page checks the game is up, then goes there.
+async function find() {
+  const say = document.getElementById("say"), again = document.getElementById("again");
+  say.textContent = "Finding the game...";
+  again.hidden = true;
+  try {
+    const link = await (await fetch("link.json?t=" + Date.now(), { cache: "no-store" })).json();
+    if (link.url) {
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000);
+      const r = await fetch(link.url + "/api/alive", { cache: "no-store", signal: stop.signal });
+      clearTimeout(timer);
+      if (r.ok && (await r.json()).ok) { location.replace(link.url + "/"); return; }
+    }
+    say.textContent = "The game is offline right now. It runs on a home PC, so please try again later.";
+  } catch (e) {
+    say.textContent = "The game can't be reached right now. Please try again later.";
+  }
+  again.hidden = false;
+}
+find();
+</script>
+</body>
+</html>
