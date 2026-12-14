@@ -12,12 +12,14 @@
   .dim { color: #a79dba; }
   button { font: inherit; color: #1b1204; background: #f2a93b; border: none; border-radius: 9px; padding: .6em 1.4em; font-weight: 700; cursor: pointer; }
   a { color: #f2a93b; }
+  .notice { border: 1px solid #f2a93b; border-radius: 9px; padding: .7em 1em; background: #2a1f10; }
 </style>
 </head>
 <body>
 <main>
   <h1>KeyForge</h1>
   <p>Play KeyForge against computer opponents in your browser.</p>
+  <p id="notice" class="notice" hidden>The server will be down for a few days at the beginning of finals while I move my computer.</p>
   <p id="say" class="dim" role="status">Finding the game...</p>
   <p id="again" hidden><button type="button" onclick="find()">Try again</button></p>
   <noscript><p>This page needs JavaScript to find the game.</p></noscript>
@@ -42,6 +44,9 @@ async function find() {
   } catch (e) {
     say.textContent = "The game can't be reached right now. It may be restarting.";
   }
+  // Finals move: shown only while the game is down, December 14 to 18, 2026 (the visitor's own clock).
+  const now = new Date();
+  document.getElementById("notice").hidden = !(now >= new Date(2026, 11, 14) && now < new Date(2026, 11, 19));
   // A restart gives the game a new address, which takes GitHub a minute or two to show here: keep looking.
   say.textContent += " This page keeps checking and opens the game as soon as it's back.";
   again.hidden = false;
